@@ -1,0 +1,47 @@
+x-common: &common
+  restart: unless-stopped
+  networks:
+    - name
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  dockge:
+    <<: *common
+    image: louislam/dockge:1
+    container_name: dockge
+    profiles: ["dockge", "all"]
+    environment:
+      - DOCKGE_STACKS_DIR=/opt/stacks
+      - DOCKGE_ENABLE_CONSOLE=true
+    volumes:
+      - ./data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /opt/stacks:/opt/stacks
+
+  nginx:
+    <<: *common
+    image: nginx:alpine
+    container_name: nginx
+    profiles: ["nginx", "all"]
+    ports:
+      - 80:80
+      - 443:443
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    volumes:
+      - ./nginx/logs:/var/log/nginx
+      - ./nginx/certs:/etc/nginx/ssl:ro
+      - ./nginx/conf.d/nginx.conf:/etc/nginx/nginx.conf:ro
+
+networks:
+  name:
+    name: name
+    external: true
