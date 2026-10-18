@@ -99,10 +99,10 @@ services:
       - custom
     volumes:
       - ./redis:/data
-    gitea-runner:
-      image: gitea/runner:3
-      container_name: gitea-runner
-      restart: unless-stopped
+  gitea-runner:
+    image: gitea/runner:3
+    container_name: gitea-runner
+    restart: unless-stopped
     environment:
       - CONFIG_FILE=/config.yaml
       - GITEA_ROOT_URL=${GITEA_ROOT_URL}
