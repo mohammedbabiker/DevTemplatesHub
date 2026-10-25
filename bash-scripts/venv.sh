@@ -1,0 +1,3 @@
+venv () {
+          python3 -m venv venv && . venv/bin/activate && python3 -m pip install --upgrade pip3 &> /dev/null
+}
