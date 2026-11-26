@@ -1,0 +1,43 @@
+- name: Install Docker
+  community.general.pacman:
+    update_cache: yes
+    name: docker
+    state: present
+  notify: restart docker
+
+- name: /ect/docker directory
+  ansible.builtin.file:
+    path: /etc/docker
+    state: directory
+    owner: root
+    group: root
+    mode: '755'
+
+- name: daemon.json
+  ansible.builtin.copy:
+    src: files/deamon.json
+    dest: /etc/docker/deamon.json
+    owner: root
+    group: root
+    mode: '644'
+  notify: restart docker
+
+- name: Ensure Docker is started & enable at boot
+  ansible.builtin.systemd:
+    name: docker
+    state: started
+    enabled: yes
+
+- name: Docker sdk # For checkmk Docker integration
+  community.general.pacman:
+    update_cache: yes
+    name: python-docker
+    state: present
+
+- name: Install docker compose
+  community.general.pacman:
+    update_cache: yes
+    name: docker-compose
+    state: present
+  notify: restart docker
+
