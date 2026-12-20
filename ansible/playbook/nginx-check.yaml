@@ -1,0 +1,12 @@
+---
+- name: get current http stats
+  hosts: all
+  become: true
+
+  tasks:
+    - name: check
+      nginx_status_info:
+        url: http://178.128.107.254
+        timeout: 20
+      register: result
+
