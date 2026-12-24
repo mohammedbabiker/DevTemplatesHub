@@ -1,0 +1,43 @@
+{
+    "alt-speed-enabled": false,
+    "speed-limit-up-enabled": false,
+    "alt-speed-time-enabled": false,
+    "speed-limit-down-enabled": false,
+
+    "peer-limit-global": 1000,
+    "peer-limit-per-torrent": 200,
+    "upload-slots-per-torrent": 14,
+
+    "download-queue-size": 5,
+    "download-queue-enabled": true,
+    "incomplete-dir-enabled": false,
+    "download-dir": "{{ transmission_download_dir | default('/var/lib/transmission-daemon/downloads') }}",
+
+    "preallocation": 1,
+    "cache-size-mb": 64,
+
+    "encryption": 1,
+    "pex-enabled": true,
+    "rpc-enabled": true,
+    "utp-enabled": true,
+    "dht-enabled": true,
+
+    "peer-port": 51413,
+    "port-forwarding-enabled": false,
+    "peer-port-random-on-start": false,
+
+    "rpc-authentication-required": true,
+    "rpc-username": "{{ transmission_rpc_username }}",
+    "rpc-password": "{{ transmission_rpc_password }}",
+    "rpc-port": {{ transmission_rpc_port | default(9091) | int }},
+
+    "ratio-limit-enabled": true,
+    "ratio-limit": 2,
+
+    "umask": 18,
+    "lpd-enabled": false,
+    "queue-stalled-minutes": 15,
+    "queue-stalled-enabled": true,
+    "rpc-bind-address": "127.0.0.1",
+    "rpc-whitelist-enabled": false,
+}

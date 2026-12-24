@@ -1,0 +1,22 @@
+---
+- name: Make sure local download folder exists on PC
+  ansible.builtin.file:
+    path: "{{ local_download_dir | default(lookup('env', 'HOME') ~ '/Downloads') }}"
+    state: directory
+    mode: "0700"
+  delegate_to: localhost
+  become: false
+  vars:
+    ansible_connection: local
+
+- name: Pull downloaded files from droplet to Mac with live progress
+  ansible.builtin.shell: >-
+    rsync -avP
+    -e "ssh {% if ansible_ssh_private_key_file is defined %}-i {{ ansible_ssh_private_key_file }} {% endif %}-o StrictHostKeyChecking=no -o BatchMode=yes"
+    {{ ansible_user | default('root') }}@{{ ansible_host }}:{{ transmission_download_dir | default('/var/lib/transmission-daemon/downloads') }}/
+    {{ local_download_dir | default(lookup('env', 'HOME') ~ '/Downloads') }}/
+    > /dev/tty 2>&1
+  delegate_to: localhost
+  become: false
+  vars:
+    ansible_connection: local

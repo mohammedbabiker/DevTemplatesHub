@@ -1,0 +1,6 @@
+---
+- name: Provision DigitalOcean droplet
+  hosts: localhost
+  gather_facts: false
+  roles:
+    - droplet_provision

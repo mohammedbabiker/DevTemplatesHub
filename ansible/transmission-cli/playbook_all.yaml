@@ -1,0 +1,4 @@
+---
+- ansible.builtin.import_playbook: 1_provision.yaml
+- ansible.builtin.import_playbook: 2_setup.yaml
+- ansible.builtin.import_playbook: 3_fetch.yaml

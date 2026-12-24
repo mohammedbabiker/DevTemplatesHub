@@ -1,0 +1,20 @@
+---
+ansible_python_interpreter: 
+droplet_name: ""
+droplet_region: ""
+droplet_size: ""
+droplet_image: ""
+ssh_private_key_file: ""
+droplet_ssh_key_fingerprint: ""
+droplet_ssh_user: ""
+transmission_download_dir: ""
+transmission_incomplete_dir: ""
+transmission_config_dir: ""
+transmission_rpc_bind: ""
+transmission_rpc_port: 
+transmission_peer_port: 
+transmission_rpc_allowed_ip: ""
+transmission_rpc_auth_required: 
+transmission_rpc_username: ""
+transmission_rpc_password: ""
+local_download_dir: ""

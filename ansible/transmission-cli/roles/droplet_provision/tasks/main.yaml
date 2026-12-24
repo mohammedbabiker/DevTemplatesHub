@@ -1,0 +1,71 @@
+---
+- name: Provision droplet on DigitalOcean
+  community.digitalocean.digital_ocean_droplet:
+    state: present
+    oauth_token: "{{ lookup('ansible.builtin.env', 'DO_API_TOKEN') }}"
+    name: "{{ droplet_name }}"
+    size: "{{ droplet_size }}"
+    region: "{{ droplet_region }}"
+    image: "{{ droplet_image }}"
+    ssh_keys:
+      - "{{ droplet_ssh_key_fingerprint }}"
+    wait: true
+    tags: "ansible"
+    monitoring: true
+    unique_name: true
+    wait_timeout: 500
+  register: droplet_result
+  no_log: true
+
+- name: Extract droplet public IP
+  ansible.builtin.set_fact:
+    resolved_ip: >-
+      {{
+        droplet_result.data.droplet.networks.v4
+        | selectattr('type', 'equalto', 'public')
+        | map(attribute='ip_address')
+        | list
+        | first
+        | default('')
+      }}
+  delegate_to: localhost
+
+- name: Require droplet IP before writing inventory
+  ansible.builtin.assert:
+    that:
+      - (resolved_ip | trim | length) > 0
+    fail_msg: "Could not find a public IPv4 address in droplet_result."
+  delegate_to: localhost
+
+- name: Add droplet to in-memory inventory
+  ansible.builtin.add_host:
+    name: "{{ droplet_result.data.droplet.name }}"
+    groups: transmission
+    ansible_host: "{{ resolved_ip }}"
+    ansible_user: "{{ droplet_ssh_user | default('root') }}"
+    ansible_ssh_private_key_file: "{{ ssh_private_key_file }}"
+    droplet_name: "{{ droplet_result.data.droplet.name }}"
+    droplet_id: "{{ droplet_result.data.droplet.id }}"
+
+- name: Ensure inventory directory exists
+  ansible.builtin.file:
+    path: "{{ playbook_dir }}/inventory"
+    state: directory
+    mode: "0755"
+  delegate_to: localhost
+
+- name: Persist droplet to static inventory for separate playbooks
+  ansible.builtin.copy:
+    dest: "{{ playbook_dir }}/inventory/hosts.ini"
+    mode: "0644"
+    content: |
+      [transmission]
+      {{ droplet_result.data.droplet.name }} ansible_host={{ resolved_ip }} ansible_user={{ droplet_ssh_user | default('root') }} ansible_ssh_private_key_file={{ ssh_private_key_file }}
+  delegate_to: localhost
+
+- name: Print droplet connection details
+  ansible.builtin.debug:
+    msg: >-
+      Droplet {{ droplet_result.data.droplet.name }}
+      (ID {{ droplet_result.data.droplet.id }})
+      ready at {{ resolved_ip }}

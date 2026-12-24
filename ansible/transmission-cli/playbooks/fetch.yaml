@@ -1,0 +1,6 @@
+---
+- name: Fetch completed downloads to local PC
+  hosts: transmission
+  gather_facts: false
+  roles:
+    - download_fetch

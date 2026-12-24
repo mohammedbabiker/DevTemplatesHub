@@ -1,0 +1,6 @@
+---
+- name: Restart transmission daemon
+  ansible.builtin.systemd:
+    name: transmission-daemon
+    state: restarted
+    daemon_reload: true

@@ -1,0 +1,17 @@
+---
+- name: Install and configure Transmission
+  hosts: transmission
+  gather_facts: true
+  become: true
+  roles:
+    - transmission_base
+
+  post_tasks:
+      - name: Print SSH tunnel command and Transmission Web UI details
+        vars:
+          droplet_ip: "{{ hostvars[droplet_name].ansible_host | default(ansible_host | default('<droplet_ip>')) }}"
+          rpc_port: "{{ transmission_rpc_port | default(9091) }}"
+        ansible.builtin.debug:
+          msg:
+            - "SSH tunnel: ssh -N -L {{ rpc_port }}:127.0.0.1:{{ rpc_port }} root@{{ droplet_ip }}"
+            - "Web UI URL: http://127.0.0.1:{{ rpc_port }}/transmission/web/"

@@ -1,0 +1,31 @@
+---
+- name: Refresh apt cache and apply safe upgrades
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: safe
+    lock_timeout: 600
+  register: apt_upgrade
+  retries: 5
+  delay: 15
+  until: apt_upgrade is succeeded
+
+- name: Install Transmission daemon and CLI client tools
+  ansible.builtin.apt:
+    name:
+      - transmission-cli
+      - transmission-daemon
+    state: present
+
+- name: Ensure download directory exists with proper ownership
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  loop:
+    - "{{ transmission_download_dir }}"
+    - "{{ transmission_incomplete_dir }}"
+
+- name: Include Transmission configuration tasks
+  ansible.builtin.import_tasks: config.yaml

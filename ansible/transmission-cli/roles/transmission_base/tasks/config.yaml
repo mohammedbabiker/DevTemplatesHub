@@ -1,0 +1,78 @@
+---
+- name: Stop Transmission before changing settings
+  ansible.builtin.systemd:
+    name: transmission-daemon
+    state: stopped
+
+- name: Ensure Transmission setting directory exists
+  ansible.builtin.file:
+    path: "{{ transmission_config_dir | default('/etc/transmission-daemon') }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Ensure systemd drop-in directory exists for root daemon
+  ansible.builtin.file:
+    path: /etc/systemd/system/transmission-daemon.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Configure Transmission daemon to run as root
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/transmission-daemon.service.d/override.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Service]
+      User=root
+      Group=root
+      ExecStart=
+      ExecStart=/usr/bin/transmission-daemon -f --log-error --config-dir {{ transmission_config_dir | default('/etc/transmission-daemon') }}
+  notify: Restart transmission daemon
+
+- name: Generate Transmission RPC password hash
+  ansible.builtin.set_fact:
+    transmission_rpc_password_hash: >-
+      {{
+        '{' ~
+        '00000000' ~
+        (('00000000' ~ transmission_rpc_password) | hash('sha1'))
+      }}
+  delegate_to: localhost
+  run_once: true
+  no_log: true
+  when:
+    - transmission_rpc_password is defined
+    - transmission_rpc_password | length > 0
+    - transmission_rpc_password_hash is not defined
+
+- name: Set transmission_rpc_password_hash fact
+  ansible.builtin.set_fact:
+    transmission_rpc_password_hash: "{{ rpc_hash_cmd.stdout | trim }}"
+  delegate_to: localhost
+  run_once: true
+  no_log: true
+  when: rpc_hash_cmd is defined and rpc_hash_cmd.rc | default(1) == 0
+
+- name: Configure Transmission configuration file
+  ansible.builtin.template:
+    src: settings.json.j2
+    dest: "{{ transmission_config_dir | default('/etc/transmission-daemon') }}/settings.json"
+    owner: root
+    group: root
+    mode: "0600"
+  notify:
+    - Restart transmission daemon
+
+- name: Flush handlers before enabling service
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start Transmission
+  ansible.builtin.systemd:
+    name: transmission-daemon
+    state: started
+    enabled: true
